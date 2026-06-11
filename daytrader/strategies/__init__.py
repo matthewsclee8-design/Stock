@@ -2,11 +2,13 @@ from .base import Signal, Direction, Strategy
 from .orb import OpeningRangeBreakout
 from .vwap_reversion import VwapReversion
 from .momentum import EmaMomentum
+from .ema_cross import EmaCross
 
 STRATEGIES = {
     "orb": OpeningRangeBreakout,
     "vwap": VwapReversion,
     "momentum": EmaMomentum,
+    "ema_cross": EmaCross,
 }
 
 

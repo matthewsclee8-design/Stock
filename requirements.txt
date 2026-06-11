@@ -3,3 +3,9 @@ pandas>=2.0
 numpy>=1.26
 alpaca-py>=0.33
 python-dotenv>=1.0
+
+# Robinhood equity adapter (robinhood-algorithmic-trader skill).
+# Only needed for live Robinhood trading; dry-run and tests don't import these.
+robin_stocks>=3.0
+pyotp>=2.9
+keyring>=24.0

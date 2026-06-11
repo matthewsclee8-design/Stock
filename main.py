@@ -75,6 +75,35 @@ def cmd_trade(args) -> None:
     engine.run()
 
 
+def cmd_rhtrade(args) -> None:
+    from daytrader.equity_engine import EquityEngine
+
+    dry_run = not args.live
+    if not dry_run:
+        print(
+            "\n*** LIVE Robinhood trading: REAL MONEY, no sandbox. ***\n"
+            "robin_stocks uses Robinhood's private API (against their Terms of\n"
+            "Service) and this engine will place orders autonomously. Credentials\n"
+            "(incl. any TOTP seed) are read from your OS keychain.\n"
+            f"Kill switch: create the file '{settings.kill_switch_file}' to halt entries.\n"
+        )
+        answer = input("Type 'I understand the risk' to start live trading: ")
+        if answer.strip() != "I understand the risk":
+            print("Aborted.")
+            sys.exit(1)
+    strategies = [build_strategy(name) for name in args.strategies]
+    engine = EquityEngine(
+        symbols=args.symbols,
+        strategies=strategies,
+        settings=settings,
+        dry_run=dry_run,
+        interval=args.interval,
+        poll_seconds=args.poll,
+        flat_eod=args.flat_eod,
+    )
+    engine.run()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="yfinance day-trading strategies + Alpaca options execution")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -99,6 +128,20 @@ def main() -> None:
     p_tr.add_argument("--execute", action="store_true",
                       help="actually place orders via Alpaca (paper by default)")
     p_tr.set_defaults(func=cmd_trade)
+
+    p_rh = sub.add_parser(
+        "rhtrade",
+        help="Run the autonomous Robinhood EQUITY engine (dry-run unless --live)",
+    )
+    p_rh.add_argument("--symbols", nargs="+", default=["SPY"])
+    p_rh.add_argument("--strategies", nargs="+", default=["ema_cross"], choices=list(STRATEGIES))
+    p_rh.add_argument("--interval", default="5m")
+    p_rh.add_argument("--poll", type=int, default=60, help="seconds between scans")
+    p_rh.add_argument("--flat-eod", action="store_true", dest="flat_eod",
+                      help="force-flatten all positions before the close")
+    p_rh.add_argument("--live", action="store_true",
+                      help="place REAL orders on Robinhood (default: dry-run, no login)")
+    p_rh.set_defaults(func=cmd_rhtrade)
 
     args = parser.parse_args()
     args.func(args)

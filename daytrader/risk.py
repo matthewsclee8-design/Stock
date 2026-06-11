@@ -29,6 +29,23 @@ class RiskManager:
         qty = int(risk_budget // (premium * 100))  # 100 shares per contract
         return max(0, min(qty, self.settings.max_contracts))
 
+    def shares_for(self, price: float, stop: float, equity: float, buying_power: float) -> int:
+        """Whole-share size for an equity long, bounded by three caps:
+
+        1. Risk:     shares * (price - stop) <= risk_per_trade_pct of equity
+        2. Notional: shares * price          <= max_position_pct of equity
+        3. Cash:     shares * price          <= buying_power (no margin)
+
+        Returns the smallest of the three, floored to whole shares.
+        """
+        risk_per_share = abs(price - stop)
+        if price <= 0 or risk_per_share <= 0:
+            return 0
+        qty_risk = (equity * self.settings.risk_per_trade_pct / 100) // risk_per_share
+        qty_notional = (equity * self.settings.max_position_pct / 100) // price
+        qty_cash = buying_power // price
+        return max(0, int(min(qty_risk, qty_notional, qty_cash)))
+
     def daily_loss_hit(self, current_equity: float) -> bool:
         if date.today() != self.day:  # new session, reset the anchor
             self.day = date.today()
