@@ -46,6 +46,18 @@ class Settings:
     min_dte: int = field(default_factory=lambda: _env_int("MIN_DTE", 0))
     max_dte: int = field(default_factory=lambda: _env_int("MAX_DTE", 7))
 
+    # Equity trading (Robinhood adapter)
+    # Cap any single position's notional at this % of equity, independent of the
+    # per-trade risk budget — stops a tiny stop-distance from sizing into a
+    # giant position. No-margin: shares are also capped by buying power.
+    max_position_pct: float = field(default_factory=lambda: _env_float("MAX_POSITION_PCT", 25.0))
+    # Touch this file (default ./.HALT) to stop all new entries immediately.
+    kill_switch_file: str = field(default_factory=lambda: os.getenv("KILL_SWITCH_FILE", ".HALT"))
+    # OS keychain service name secrets_store reads/writes under.
+    rh_keychain_service: str = field(
+        default_factory=lambda: os.getenv("RH_KEYCHAIN_SERVICE", "robinhood-algorithmic-trader")
+    )
+
     def require_keys(self) -> None:
         if not self.alpaca_api_key or not self.alpaca_secret_key:
             raise RuntimeError(
