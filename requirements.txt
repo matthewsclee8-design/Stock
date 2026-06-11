@@ -1,0 +1,5 @@
+yfinance>=0.2.50
+pandas>=2.0
+numpy>=1.26
+alpaca-py>=0.33
+python-dotenv>=1.0
